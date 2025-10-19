@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAPHIÑA - Asistente de Fallas</title>
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: #ffffff;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      color: #000;
+    }
+    .chat-box {
+      width: 90%;
+      max-width: 640px;
+      background-color: #f9f9f9;
+      border: 4px solid #000000;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+      padding: 15px;
+      margin: 20px;
+    }
+    .header {
+      text-align: center;
+      background-color: #ffffff;
+      color: #000;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: bold;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:12px;
+    }
+    .bot-img {
+      width: 60px;
+      height: 60px;
+      background-image: url('https://cdn-icons-png.flaticon.com/512/7654/7654299.png');
+      background-size: cover;
+      border-radius: 50%;
+      border: 3px solid #d50000;
+    }
+    .message {
+      margin: 12px 0;
+      padding: 12px;
+      border-radius: 12px;
+      max-width: 86%;
+      line-height:1.3;
+    }
+    .bot {
+      background-color: #f0f0f0;
+      align-self: flex-start;
+      border: 2px solid #d50000;
+    }
+    .user {
+      background-color: #ffe9e9;
+      align-self: flex-end;
+      border: 2px solid #000;
+    }
+    .options {
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      justify-content:center;
+      margin-top:6px;
+    }
+    button {
+      background-color: #d50000;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin: 5px;
+      cursor: pointer;
+      transition: 0.18s;
+      font-size:16px;
+    }
+    button:hover { transform: translateY(-2px); }
+  </style>
+</head>
+<body>
+  <div class="chat-box" id="chat">
+    <div class="header">
+      <div class="bot-img"></div>
+      <div>🤖 <strong>RAPHIÑA</strong> — Asistente de Fallas (RD850)</div>
+    </div>
+
+    <div class="message bot" id="welcome">¡Hola che! 👋 Soy <strong>RAPHIÑA</strong>, tu compa para revisar fallas del secador Sullair RD850.<br>¿Qué tipo de falla querés revisar hoy?</div>
+
+    <div class="options" id="options">
+      <button onclick="toggleResponse('arranque')">1️⃣ Arranque / Encendido</button>
+      <button onclick="toggleResponse('presion')">2️⃣ Presión</button>
+      <button onclick="toggleResponse('temperatura')">3️⃣ Temperatura</button>
+    </div>
+  </div>
+
+  <script>
+    const responses = {
+      arranque: `🧰 Si el secador está encendido pero no arranca el compresor:<br>
+⚡ <strong>Fases invertidas:</strong> puede que el ventilador gire al revés — invertí dos fases.<br>
+🔥 <strong>Cárter caliente:</strong> esperá unos minutos para que baje la temperatura.<br>
+⚙️ <strong>Falla eléctrica:</strong> verificá fusibles o disyuntores.<br>
+🚫 <strong>Protección térmica:</strong> el compresor no arranca si el protector está activado.<br><br>
+👉 Si no arranca igual, llamá a un técnico calificado.`,
+      
+      presion: `📉 <strong>Baja presión:</strong><br>
+• Puede haber pérdida de refrigerante.<br>
+• Controlá el interruptor de baja presión.<br>
+• 👀 Verificá ventiladores del condensador → deben marchar y parar entre 150 y 170 psi (mirá los manómetros).<br><br>
+📈 <strong>Alta presión:</strong><br>
+• Limpiá las aletas del condensador.<br>
+• Controlá temperatura ambiente.<br>
+• Chequeá ventiladores del condensador (150–170 psi).<br><br>
+👉 Si se disparó el interruptor de alta presión, reinicialo manualmente.`,
+      
+      temperatura: `🌡️ Si el equipo calienta más de lo normal o el punto de rocío es alto:<br>
+• Aire caliente o sin ventilación.<br>
+• Condensador sucio.<br>
+• Poco gas refrigerante.<br>
+• Compresor exigido.<br>• Si la <strong>temperatura ambiente supera los 50°C</strong> o la <strong>temperatura del aire de entrada supera los 45°C o 50°C</strong>, el funcionamiento será deficiente y entrará en falla.<br><br>
+🔧 <strong>Soluciones rápidas:</strong><br>
+• Buen flujo de aire.<br>
+• Limpieza del condensador.<br>
+• Ventiladores del condensador deben operar entre 150–170 psi.<br>
+• Ver manómetros del equipo.<br>
+• Revisá control digital (2°C–10°C normales).<br>• Controlar que el compresor que alimenta al secador trabaje en menos de 7,5 bar y que la sala esté bien ventilada.<br>• Pedir asistencia a servicios auxiliares.`
+    };
+
+    let current = null;
+
+    function toggleResponse(type) {
+      const chat = document.getElementById('chat');
+      const existing = document.getElementById('response');
+      if (current === type) {
+        if (existing) existing.remove();
+        current = null;
+        return;
+      }
+      if (existing) existing.remove();
+      current = type;
+      let html = `<div id='response' class='message bot'>${responses[type]}<br><br>😎 Espero haberte ayudado, che.<br>Si el problema sigue, te recomiendo ponerle una camiseta de Boca Juniors para que enfríe o llamar a un técnico matriculado o al servicio oficial de Sullair.<br><br>¿Querés revisar otra falla?<div class='options'>`;
+      const otherOptions = Object.keys(responses).filter(k => k !== type);
+      otherOptions.forEach(opt => {
+        html += `<button onclick="toggleResponse('${opt}')">${opt === 'arranque' ? '1️⃣ Arranque / Encendido' : opt === 'presion' ? '2️⃣ Presión' : '3️⃣ Temperatura'}</button>`;
+      });
+      html += `</div></div>`;
+      chat.insertAdjacentHTML('beforeend', html);
+      window.scrollTo(0, document.body.scrollHeight);
+    }
+  </script>
+</body>
+</html>
